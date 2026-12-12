@@ -130,3 +130,7 @@ git push origin v1.0.0
 ```
 
 Each build provides `.elf`, `.hex`, and `.bin` firmware assets.
+
+
+**Author:** Hossam Mamdouh
+Embedded Systems Engineer

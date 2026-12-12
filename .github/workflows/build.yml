@@ -1,0 +1,44 @@
+name: Build Firmware
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install PlatformIO
+        run: pip install --upgrade platformio
+
+      - name: Build firmware
+        run: pio run
+
+      - name: Create raw binary
+        run: |
+          ELF=.pio/build/megaatmega2560/firmware.elf
+          OBJ_COPY=.platformio/packages/toolchain-atmelavr/bin/avr-objcopy
+          test -f "$ELF"
+          test -x "$OBJ_COPY"
+          "$OBJ_COPY" -O binary -R .eeprom "$ELF" .pio/build/megaatmega2560/firmware.bin
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-irrigation-firmware
+          path: |
+            .pio/build/megaatmega2560/firmware.elf
+            .pio/build/megaatmega2560/firmware.hex
+            .pio/build/megaatmega2560/firmware.bin
+          if-no-files-found: error

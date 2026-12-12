@@ -119,47 +119,14 @@ Smart_Irrigation_System/
 ├── src/
 │   └── main.cpp           # Main application logic
 ├── Schematic_Diagram/     # Circuit diagrams and schematics
-├── platformio.ini         # PlatformIO configuration
-├── README.md             # Project documentation
-└── LICENSE               # Project license
+
+## Firmware Releases
+
+Every push to `main` updates the rolling prerelease `main-latest`. Version tags matching `v*` create a tagged GitHub release.
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
-## 🔍 Troubleshooting
-
-### Common Issues
-
-- **Sensors reading incorrect values**: Check wiring and ensure proper soil contact
-- **Relays not activating**: Verify power supply and active LOW configuration
-- **Pump not stopping**: Check logic for both valve status conditions
-- **Serial output garbled**: Ensure 9600 baud rate is set correctly
-
-### Debugging Tips
-
-1. Monitor serial output for real-time system status
-2. Check moisture sensor readings in dry vs. wet conditions
-3. Test relays individually before full system operation
-4. Verify all connections match the pin configuration
-
-## Author 
-
-Hossam Mamdouh
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/new-feature`)
-3. Commit your changes (`git commit -am 'Add new feature'`)
-4. Push to the branch (`git push origin feature/new-feature`)
-5. Create a Pull Request
-
-## 📝 License
-
-This project is licensed under the terms specified in the [LICENSE](LICENSE) file.
-
-## 📧 Contact
-
-For questions, suggestions, or support, please create an issue on the project repository.
-
----
-
-**Built with ❤️ for sustainable agriculture and smart farming solutions**
+Each build provides `.elf`, `.hex`, and `.bin` firmware assets.

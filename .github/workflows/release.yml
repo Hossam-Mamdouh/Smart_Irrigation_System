@@ -31,8 +31,9 @@ jobs:
       - name: Create raw binary
         run: |
           ELF=.pio/build/megaatmega2560/firmware.elf
-          OBJ_COPY=.platformio/packages/toolchain-atmelavr/bin/avr-objcopy
+          OBJ_COPY=$(find "$HOME/.platformio/packages" -path '*/bin/avr-objcopy' -type f | head -n 1)
           test -f "$ELF"
+          test -n "$OBJ_COPY"
           test -x "$OBJ_COPY"
           "$OBJ_COPY" -O binary -R .eeprom "$ELF" .pio/build/megaatmega2560/firmware.bin
 

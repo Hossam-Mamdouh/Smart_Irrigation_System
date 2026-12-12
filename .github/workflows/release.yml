@@ -1,0 +1,73 @@
+name: Firmware Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install PlatformIO
+        run: pip install --upgrade platformio
+
+      - name: Build firmware
+        run: pio run
+
+      - name: Create raw binary
+        run: |
+          ELF=.pio/build/megaatmega2560/firmware.elf
+          OBJ_COPY=.platformio/packages/toolchain-atmelavr/bin/avr-objcopy
+          test -f "$ELF"
+          test -x "$OBJ_COPY"
+          "$OBJ_COPY" -O binary -R .eeprom "$ELF" .pio/build/megaatmega2560/firmware.bin
+
+      - name: Prepare release assets
+        run: |
+          mkdir -p release
+          cp .pio/build/megaatmega2560/firmware.elf release/smart-irrigation-system.elf
+          cp .pio/build/megaatmega2560/firmware.hex release/smart-irrigation-system.hex
+          cp .pio/build/megaatmega2560/firmware.bin release/smart-irrigation-system.bin
+
+      - name: Create tagged release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            release/smart-irrigation-system.elf \
+            release/smart-irrigation-system.hex \
+            release/smart-irrigation-system.bin \
+            --title "Smart Irrigation System ${{ github.ref_name }}" \
+            --generate-notes
+
+      - name: Update rolling main release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view main-latest >/dev/null 2>&1; then
+            gh release delete main-latest --yes --cleanup-tag
+          fi
+          gh release create main-latest \
+            release/smart-irrigation-system.elf \
+            release/smart-irrigation-system.hex \
+            release/smart-irrigation-system.bin \
+            --target main \
+            --title "Smart Irrigation System - Main Build" \
+            --notes "Rolling firmware build from the latest commit to main." \
+            --prerelease
